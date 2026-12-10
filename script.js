@@ -1,48 +1,53 @@
-﻿const sheets={
-  covers:['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261029_010644_837e04ca-2418-45c1-b8e0-0233265c4cd5.png&w=1744&q=85',1744,2336],
-  spines:['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261029_010738_a3e47ead-18f2-4974-9468-06d16a25edc5.png&w=2688&q=85',2688,1152],
-  fix:['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261029_010831_3ebb874b-93dc-433e-87ed-6299aba720f0.png&w=1520&q=85',1520,2688],
-  fix2:['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261029_092020_f96bc094-db7b-46de-9298-074a24e0a3b8.png&w=1520&q=85',1520,2688]
-};
-const films=[
-{id:'valley',title:'The Silent Valley',romaji:'SHIZUKANA TANI',kanji:'静かな谷',year:1958,genre:'DRAMA',minutes:104,synopsis:'A schoolteacher returns to the mountain village that exiled her father, and finds the valley has kept every one of its secrets.'},
-{id:'bluehour',title:'Blue Hour in Kyoto',romaji:'KYOTO NO AOSHI',kanji:'京都の青時',year:1962,genre:'ROMANCE',minutes:98,synopsis:'Two strangers meet each evening at the same station as the last blue light settles over Kyoto.'},
-{id:'river',title:'River of Salt',romaji:'SHIO NO KAWA',kanji:'塩の川',year:1965,genre:'DRAMA',minutes:112,synopsis:'Along a salt river, a widowed boatmaker and her grandson set out to find the sea that vanished from their maps.'},
-{id:'summer',title:'A Summer Without Birds',romaji:'TORI NAKI NATSU',kanji:'鳥なき夏',year:1968,genre:'DRAMA',minutes:101,synopsis:'In a village without birdsong, three siblings spend one long summer trying to keep their childhood intact.'},
-{id:'green',title:'Greenhouse No. 4',romaji:'YONBAN NO ON-SHITSU',kanji:'四番の温室',year:1969,genre:'MYSTERY',minutes:107,synopsis:'A night gardener discovers that every plant in the abandoned greenhouse has been growing toward a locked room.'},
-{id:'noon',title:'Noon in Ashes',romaji:'HAI NO SHOGO',kanji:'灰の正午',year:1971,genre:'DRAMA',minutes:116,synopsis:'A pianist returns to a burned coastal town, where an unfinished melody still belongs to everyone.'},
-{id:'observer',title:'The Observer',romaji:'KANSATSUSHA',kanji:'観察者',year:1974,genre:'THRILLER',minutes:109,synopsis:'A reclusive photographer begins to suspect that the empty apartment across the street is watching him back.'},
-{id:'birds',title:'Where the Birds Go',romaji:'TORI NO YUKUE',kanji:'鳥の行方',year:1977,genre:'ADVENTURE',minutes:121,synopsis:'A mapmaker and a runaway child follow migrating cranes across a country changing faster than either can draw.'},
-{id:'storm',title:'Light in the Storm',romaji:'ARASHI NO HIKARI',kanji:'嵐の光',year:1979,genre:'DRAMA',minutes:103,synopsis:'During one violent night, the keeper of a remote lighthouse receives a visitor from the life she left behind.'},
-{id:'tide',title:'The Last Tide',romaji:'SAIGO NO SHIO',kanji:'最後の潮',year:1982,genre:'DRAMA',minutes:114,synopsis:'On the day the old harbour closes, a fisherman makes one final crossing with the daughter he barely knows.'},
-{id:'war',title:'A Map of the War',romaji:'SENSO NO CHIZU',kanji:'戦争の地図',year:1985,genre:'HISTORY',minutes:128,synopsis:'An archivist pieces together the missing years of a border town from letters no one was meant to keep.'},
-{id:'door',title:'The Door at Dusk',romaji:'TASOGARE NO TO',kanji:'黄昏の扉',year:1989,genre:'FANTASY',minutes:96,synopsis:'A quiet apartment door opens each evening onto a different year, and a woman must choose which one to enter.'}
-];
-const crop={
- valley:{sp:['spines',266,31,189,1089],cv:[497,72,344,659]},bluehour:{sp:['spines',492,31,189,1089],cv:[914,72,342,659]},river:{sp:['fix',197,54,324,2566],cv:[1332,72,344,659]},summer:{sp:['spines',937,31,188,1089],cv:[74,813,344,676]},green:{sp:['spines',1157,31,185,1090],cv:[497,815,344,674]},noon:{sp:['spines',44,32,184,1088],cv:[74,72,347,659]},observer:{sp:['fix2',371,15,349,2655],cv:[915,815,342,675]},birds:{sp:['spines',1573,31,183,1089],cv:[1331,815,345,675]},storm:{sp:['fix2',808,15,347,2656],cv:[74,1571,345,681]},tide:{sp:['spines',2012,31,188,1089],cv:[496,1577,343,678]},war:{sp:['spines',2236,31,189,1089],cv:[913,1579,343,676]},door:{sp:['spines',2462,31,188,1089],cv:[1331,1579,344,677]}
-};
-const stage=document.querySelector('#shelfStage'), shelf=document.querySelector('#shelf'), cursor=document.querySelector('.custom-cursor'), detail=document.querySelector('.film-detail');
-const decadeNav=document.querySelector('.decades');const indicator=document.createElement('i');indicator.className='decade-indicator';decadeNav.prepend(indicator);
-let tapes=[], target=0, scroll=0, active=0, currentDecade='all', mx=innerWidth/2,my=innerHeight/2,cx=mx,cy=my,last=performance.now(),tiltX=0,tiltY=0,playing=false;
-const mod=(n,m)=>((n%m)+m)%m;const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-function imageStyle(sheet,x,y,w,h){const [url,W,H]=sheets[sheet];return `url("${url}")`;}
-function bgPos(sheet,x,y,w,h){const [url,W,H]=sheets[sheet];return `${W/w*100}% ${H/h*100}%`}
-function bgSize(sheet,x,y,w,h){const [url,W,H]=sheets[sheet];return `${W/(W-w)*100}% ${H/(H-h)*100}%`}
-function coverData(f){const [x,y,w,h]=crop[f.id].cv;return {url:sheets.covers[0],W:sheets.covers[1],H:sheets.covers[2],x,y,w,h}}
-function makeTapes(){stage.innerHTML='';tapes=[];films.forEach((f,i)=>{for(let copy=0;copy<3;copy++){const v=copy*films.length+i,t=document.createElement('div');t.className='tape';t.dataset.index=i;t.dataset.v=v;const sp=document.createElement('div'),cv=document.createElement('div');sp.className='face spine';cv.className='face cover';const [ss,sx,sy,sw,sh]=crop[f.id].sp, [cu,cx0,cy0,cw,ch]=crop[f.id].cv;sp.style.backgroundImage=imageStyle(ss,sx,sy,sw,sh);sp.style.backgroundSize=bgSize(ss,sx,sy,sw,sh);sp.style.backgroundPosition=bgPos(ss,sx,sy,sw,sh);cv.style.backgroundImage=imageStyle('covers',cx0,cy0,cw,ch);cv.style.backgroundSize=bgSize('covers',cx0,cy0,cw,ch);cv.style.backgroundPosition=bgPos('covers',cx0,cy0,cw,ch);t.append(sp,cv);stage.append(t);t.addEventListener('pointerenter',()=>{t.dataset.hover='1'});t.addEventListener('pointerleave',()=>{t.dataset.hover='0'});t.addEventListener('click',()=>select(i,Math.sign(i-active)||1));tapes.push({el:t,v,i,sp,cv,lift:0});}});preload();render();}
-function preload(){Object.values(sheets).forEach(s=>{const im=new Image();im.src=s[0]})}
-function measure(){const H=Math.min(innerHeight*.46,innerWidth*.31),ws=H*142/840,d=H*474/900,gap=H*.03;stage.style.setProperty('--H',`${H}px`);stage.style.setProperty('--ws',`${ws}px`);stage.style.setProperty('--d',`${d}px`);document.documentElement.style.setProperty('--H',`${H}px`);return {H,ws,d,gap}}
-function F(r,ws,d,gap){const b=Math.abs(r)<1?(r+Math.sin(Math.PI*r)/Math.PI)/2:Math.sign(r)*.5;return r*(ws+gap)+(d-ws+1.6*gap)*b}
-function render(now=performance.now()){const dt=Math.min(.05,(now-last)/1000);last=now;const {H,ws,d,gap}=measure(),W=innerWidth,cy0=innerHeight/2;scroll+=(target-scroll)*(1-Math.exp(-12*dt));const diff=target-scroll;const onCover=Math.abs(mx-W/2)<.55*d&&Math.abs(my-cy0)<.55*H&&Math.abs(diff)<.3&&!detail.classList.contains('open');const tyGoal=onCover?(mx-W/2)/(.55*d)*9:(mx-W/2)/W*5,txGoal=onCover?-(my-cy0)/(H/2)*6:0;tiltY+=(tyGoal-tiltY)*(1-Math.exp(-7*dt));tiltX+=(txGoal-tiltX)*(1-Math.exp(-7*dt));const playScale=smooth(1-Math.abs(diff)*3)*(detail.classList.contains('open')?0:1);document.querySelector('.play-ring').style.setProperty('--play-scale',playScale);
-for(const item of tapes){let r=mod(item.v-scroll+films.length*1.5,films.length*3)-films.length*1.5;if(r>films.length*1.5)r-=films.length*3;const x=F(r,ws,d,gap),o=smooth(1-Math.abs(r));const isOpen=o>.001;const liftTarget=item.el.dataset.hover==='1'&&Math.abs(r)>.5?1:0;item.lift+=(liftTarget-item.lift)*(1-Math.exp(-12*dt));const y=-o*.025*H-item.lift*.045*H,z=o*.2*H;item.el.style.visibility=Math.abs(x)>W/2+1.5*d?'hidden':'visible';item.el.style.zIndex=String(Math.round(100-Math.abs(r)*4));item.el.style.transform=`translate3d(${x}px,${y}px,${z}px) rotateZ(${-4.5*o}deg) rotateX(${tiltX*o}deg) rotateY(${-90*o+tiltY*o}deg)`;item.sp.style.setProperty('--shade',o*.55);item.cv.style.setProperty('--shade',(1-o)*.5);}
-cx+=(mx-cx)*(1-Math.exp(-16*dt));cy+=(my-cy)*(1-Math.exp(-16*dt));cursor.style.setProperty('--cx',`${cx}px`);cursor.style.setProperty('--cy',`${cy}px`);cursor.classList.toggle('open',onCover);requestAnimationFrame(render)}
-function updateCaption(i,dir=1){const f=films[i];[['filmTitle',f.title],['filmSubtitle',`${f.romaji} / ${f.kanji}`],['filmYear',f.year]].forEach(([id,text])=>{const box=document.getElementById(id),old=box;const span=document.createElement('span');span.textContent=text;span.style.position='relative';span.animate([{transform:`translateY(${dir*105}%)`},{transform:'translateY(0)'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});const prev=old.firstElementChild;if(prev){prev.style.position='absolute';prev.style.inset='0';prev.animate([{transform:'translateY(0)'},{transform:`translateY(${-dir*105}%)`}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}).onfinish=()=>prev.remove()}old.append(span);});}
-function setTab(){const decade=String(Math.floor(films[active].year/10)*10);const btn=decadeNav.querySelector(`[data-decade="${decade}"]`);decadeNav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));if(btn){indicator.style.width=`${btn.offsetWidth}px`;indicator.style.transform=`translateX(${btn.offsetLeft}px)`}else indicator.style.width='0'}
-function select(i,dir=1){active=mod(i,films.length);target=active;updateCaption(active,dir);setTab()}
-function openDetail(){if(playing)return;playing=true;const f=films[active],d=coverData(f),poster=document.querySelector('.detail-poster');poster.style.backgroundImage=`url("${d.url}")`;poster.style.backgroundSize=`${d.W/d.w*100}% ${d.H/d.h*100}%`;poster.style.backgroundPosition=`${d.x/(d.W-d.w)*100}% ${d.y/(d.H-d.h)*100}%`;document.querySelector('#detailTitle').textContent=f.title;document.querySelector('#detailJapanese').textContent=f.kanji;document.querySelector('#detailYear').textContent=f.year;document.querySelector('#detailGenre').textContent=f.genre;document.querySelector('#detailRuntime').textContent=`${f.minutes} MIN`;document.querySelector('#detailSynopsis').textContent=f.synopsis;detail.setAttribute('aria-hidden','false');detail.classList.add('open');shelf.classList.add('is-hidden');setTimeout(()=>playing=false,950)}
-function closeDetail(){detail.classList.remove('open');detail.setAttribute('aria-hidden','true');shelf.classList.remove('is-hidden')}
-films.forEach((f,i)=>{const im=new Image();im.src=sheets.covers[0];});document.querySelector('.play-ring').addEventListener('click',openDetail);document.querySelector('.close-detail').addEventListener('click',closeDetail);document.querySelector('.prev').addEventListener('click',()=>select(active-1,-1));document.querySelector('.next').addEventListener('click',()=>select(active+1,1));
-decadeNav.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{const d=btn.dataset.decade;currentDecade=d;if(d==='all'){select(active);return}const inds=films.map((f,i)=>Math.floor(f.year/10)*10===Number(d)?i:-1).filter(i=>i>=0);const next=inds.reduce((best,i)=>Math.abs(i-active)<Math.abs(best-active)?i:best,inds[0]);select(next,next>=active?1:-1)}));
-window.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;const hit=document.elementFromPoint(mx,my);cursor.classList.toggle('spine',!!hit?.closest('.tape')&&!onActive());cursor.classList.toggle('btn',!!hit?.closest('button,a')&&!hit?.closest('.tape'))});function onActive(){return Math.abs(mx-innerWidth/2)<parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--H'))*.3&&Math.abs(my-innerHeight/2)<parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--H'))*.55}
-window.addEventListener('keydown',e=>{if(detail.classList.contains('open')){if(e.key==='Escape')closeDetail();return}if(e.key==='ArrowRight'||e.key==='ArrowDown')select(active+1,1);if(e.key==='ArrowLeft'||e.key==='ArrowUp')select(active-1,-1);if(e.key==='Enter')openDetail()});let down=null;shelf.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:target};shelf.setPointerCapture(e.pointerId)});shelf.addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x;if(Math.abs(dx)>24)select(active-Math.round(dx/Math.max(1,measure().ws+measure().gap)),Math.sign(-dx));down=null});shelf.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))return;select(active+Math.sign(e.deltaX),Math.sign(e.deltaX));},{passive:true});window.addEventListener('resize',setTab);
-makeTapes();updateCaption(0,1);setTab();
+const menuButton = document.querySelector('.menu-toggle');
+const header = document.querySelector('.site-header');
+const nav = document.createElement('nav');
+nav.className = 'mobile-nav';
+nav.setAttribute('aria-label', 'Main navigation');
+nav.innerHTML = '<a href="#work">Selected work <span>01</span></a><a href="#about">About <span>02</span></a><a href="#process">Process <span>03</span></a><a href="#contact">Start a project <span>↗</span></a>';
+header.append(nav);
+
+menuButton.addEventListener('click', () => {
+  const isOpen = menuButton.getAttribute('aria-expanded') === 'true';
+  menuButton.setAttribute('aria-expanded', String(!isOpen));
+  menuButton.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation');
+  nav.classList.toggle('is-open', !isOpen);
+  document.body.classList.toggle('menu-open', !isOpen);
+});
+
+nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+  menuButton.setAttribute('aria-expanded', 'false');
+  menuButton.setAttribute('aria-label', 'Open navigation');
+  nav.classList.remove('is-open');
+  document.body.classList.remove('menu-open');
+}));
+
+const revealTargets = document.querySelectorAll('.intro-content, .services, .work-heading, .project, .work-note, .manifesto-copy, .process-layout, .contact-main');
+revealTargets.forEach((item, index) => {
+  item.classList.add('reveal');
+  if (item.classList.contains('project')) item.style.transitionDelay = `${(index % 4) * 90}ms`;
+});
+
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealTargets.forEach(item => observer.observe(item));
+} else {
+  revealTargets.forEach(item => item.classList.add('visible'));
+}
+
+const hero = document.querySelector('.hero');
+if (window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+  hero.addEventListener('pointermove', event => {
+    const bounds = hero.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    hero.style.setProperty('--pointer-x', `${x * 8}px`);
+    hero.style.setProperty('--pointer-y', `${y * 8}px`);
+  });
+}
